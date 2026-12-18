@@ -1,0 +1,44 @@
+[project]
+name = "agents-chrome-connect"
+version = "0.1.0"
+description = "Local Chrome tab tools for Hermes and other stdio MCP clients"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+authors = [{name = "denborinets"}]
+keywords = ["chrome", "mcp", "browser", "native-messaging"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: Browsers",
+]
+dependencies = ["mcp>=1.30,<2"]
+
+[project.urls]
+Homepage = "https://github.com/denisded/agents-chrome-connect"
+Repository = "https://github.com/denisded/agents-chrome-connect"
+Issues = "https://github.com/denisded/agents-chrome-connect/issues"
+
+[project.scripts]
+agents-chrome-host = "agents_chrome.host:main"
+agents-chrome-mcp = "agents_chrome.server:main"
+agents-chrome-setup = "agents_chrome.setup:main"
+
+[dependency-groups]
+dev = ["pytest==9.0.3", "playwright==1.64.1"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

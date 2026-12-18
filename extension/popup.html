@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Agents Chrome Connect</title>
+<style>
+body{font:14px/1.45 system-ui;margin:18px;width:340px;color:#203040;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0}p{margin:8px 0}button{padding:7px 10px;cursor:pointer;border:0;border-radius:6px}
+strong{display:flex;align-items:center;gap:8px}
+#share{background:#1458be;color:white;width:100%}#message{color:#953413}
+ul{padding:0;list-style:none}li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+hr{border:0;border-top:1px solid #d5dce4;margin:16px 0}
+.toggle{display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;margin:14px 0}
+#all{appearance:none;flex:none;width:38px;height:22px;border-radius:20px;margin:0;background:#687683;cursor:pointer}
+#all:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white;margin:3px}
+#all:checked{background:#1458be}#all:checked:before{transform:translateX(16px)}
+#warning,#broad{padding:10px 12px;color:#713400;background:#fff2dc;border-radius:8px;margin:10px 0}
+#confirm{background:#903700;color:white;margin-left:6px}
+button:focus-visible,input:focus-visible{outline:2px solid #1458be;outline-offset:2px}
+</style>
+<h2>Site access for AI agents</h2>
+<p>Connected agents can read all current and future tabs on sites you allow.</p>
+<p>Agents can open, navigate, reload, and close their own tabs in a separate window. Move a tab to your window to take control.</p>
+<label class="toggle">Allow all websites<input id="all" type="checkbox" role="switch" disabled></label>
+<div id="warning" role="alert" hidden>
+  <b>Share every website with all agents?</b>
+  <p>All connected agents can read existing and future HTTP and HTTPS tabs, including email, internal sites and signed-in accounts. They can open any web address using your session. Your AI client may send page text to its model provider.</p>
+  <p>Access stays on until you turn it off. Private windows are excluded.</p>
+  <button id="cancel">Cancel</button><button id="confirm">Allow all websites</button>
+</div>
+<p id="broad" role="status" hidden>All websites are shared. Turn this off to use your saved site list.</p>
+<button id="share" hidden></button>
+<p id="message" role="status"></p>
+<ul id="sites"></ul>
+<hr>
+<strong><img src="icons/icon-32.png" width="24" height="24" alt="">Agents Chrome Connect</strong>
+<p id="status" role="status">Checking connection…</p>
+<button id="connect" hidden>Connect</button>
+<script type="module" src="popup.js"></script></html>
