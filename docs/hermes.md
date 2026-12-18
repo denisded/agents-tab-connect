@@ -4,7 +4,7 @@ Using Safari on a Mac? Follow the [Safari guide for Hermes](safari.md#connect-he
 You can keep separate MCP entries for both browsers.
 
 This guide connects [Hermes Agent](https://hermesagent.com/docs/getting-started/installation)
-to Chrome through Agents Chrome Connect. You can let Hermes read existing tabs or give it a
+to Chrome through Agents Tab Connect. You can let Hermes read existing tabs or give it a
 separate window for opening and managing pages.
 
 Use the same desktop computer, operating system, and user account for Chrome and Hermes.
@@ -15,7 +15,7 @@ use the host’s local connection by default.
 ## 1. Check your installation
 
 Install Google Chrome 123 or later, [uv](https://docs.astral.sh/uv/), and Hermes Agent.
-Open a terminal in the Agents Chrome Connect folder that contains `pyproject.toml`.
+Open a terminal in the Agents Tab Connect folder that contains `pyproject.toml`.
 Run the following checks in the Hermes profile you intend to use.
 
 ```sh
@@ -36,17 +36,17 @@ if needed and creates the project’s virtual environment.
 
 ```sh
 uv sync --frozen --no-dev --python 3.13
-uv run --no-sync agents-chrome-setup register
+uv run --no-sync agents-tab-setup register
 ```
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select the project’s [extension](../extension) folder.
-3. In the Chrome Extensions menu, open **Agents Chrome Connect** and click **Connect**.
+3. In the Chrome Extensions menu, open **Agents Tab Connect** and click **Connect**.
 4. Check for **Connected to the local host.** Click **Connect** again after restarting Chrome
    or reloading the extension.
 
-Chrome launches `agents-chrome-host`. Hermes launches `agents-chrome-mcp`.
-To see the absolute path for Hermes, run `uv run --no-sync agents-chrome-setup show`
+Chrome launches `agents-chrome-host`. Hermes launches `agents-tab-mcp`.
+To see the absolute path for Hermes, run `uv run --no-sync agents-tab-setup show`
 and look for **MCP command**.
 
 ## 3. Add the MCP server to Hermes
@@ -57,13 +57,13 @@ the server in Hermes. No additional arguments, API keys, or passwords are needed
 ### Windows PowerShell
 
 ```powershell
-hermes mcp add agents_chrome --command "$PWD\.venv\Scripts\agents-chrome-mcp.exe"
+hermes mcp add agents_chrome --command "$PWD\.venv\Scripts\agents-tab-mcp.exe"
 ```
 
 ### macOS or Linux
 
 ```sh
-hermes mcp add agents_chrome --command "$PWD/.venv/bin/agents-chrome-mcp"
+hermes mcp add agents_chrome --command "$PWD/.venv/bin/agents-tab-mcp"
 ```
 
 ### Choose the tools
@@ -91,7 +91,7 @@ This checks that Hermes can start the MCP server. The next step checks the full 
 ## 5. Try a real page
 
 1. Open [Example Domain](https://example.org/) in a regular Chrome tab.
-2. Open **Agents Chrome Connect**, click **Allow https://example.org**, and confirm in Chrome.
+2. Open **Agents Tab Connect**, click **Allow https://example.org**, and confirm in Chrome.
 3. Reopen the extension. The site should now have a **Revoke** button.
 4. Start a new Hermes session so it picks up the server and tool selection.
 
@@ -118,18 +118,18 @@ then disable the old server with `hermes mcp disable chrome_tabs`.
 To keep the name `chrome_tabs` instead, skip the add command in step 3. Open the active
 Hermes profile’s `config.yaml`, find `chrome_tabs` under `mcp_servers`, and replace its
 `command` and `args`. Keep other servers and your existing tool filters intact.
-Use the absolute path printed by `uv run --no-sync agents-chrome-setup show`.
+Use the absolute path printed by `uv run --no-sync agents-tab-setup show`.
 
 ```yaml
 mcp_servers:
   chrome_tabs:
-    command: "C:/Tools/agents-chrome-connect/.venv/Scripts/agents-chrome-mcp.exe"
+    command: "C:/Tools/agents-tab-connect/.venv/Scripts/agents-tab-mcp.exe"
     args: []
     enabled: true
 ```
 
 Use forward slashes in a Windows YAML path like the example above. On macOS or Linux, the
-executable ends in `.venv/bin/agents-chrome-mcp`. Run `hermes mcp test chrome_tabs`,
+executable ends in `.venv/bin/agents-tab-mcp`. Run `hermes mcp test chrome_tabs`,
 start a new session, and use `chrome_tabs` in the prompts. Approvals from a different
 extension do not transfer.
 
@@ -137,7 +137,7 @@ extension do not transfer.
 
 | Problem | Next step |
 | --- | --- |
-| Hermes cannot start the server | Compare `hermes mcp get agents_chrome` with the **MCP command** from `agents-chrome-setup show`. Check the full path and empty argument list. |
+| Hermes cannot start the server | Compare `hermes mcp get agents_chrome` with the **MCP command** from `agents-tab-setup show`. Check the full path and empty argument list. |
 | Hermes finds tools but cannot use them | Run `hermes mcp list` in the same profile. Check the tool selection and start a fresh session. |
 | The tools report a connection error | Click **Connect** in Chrome. If it stays disconnected, repeat step 2 from the current project folder. |
 | The tab list is empty | Check the site appears with **Revoke** in the connected profile. Check the final address after redirects. |

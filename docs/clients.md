@@ -8,7 +8,7 @@ For Hermes, follow the [Hermes guide](hermes.md). For other clients, open a term
 in the project folder and run the following command.
 
 ```sh
-uv run --no-sync agents-chrome-setup show
+uv run --no-sync agents-tab-setup show
 ```
 
 Copy the absolute path after **MCP command**. Replace the sample path in the relevant
@@ -16,9 +16,9 @@ configuration below. Merge the entry into your existing configuration to preserv
 
 | Platform | Example executable path |
 | --- | --- |
-| Windows | `C:/Tools/agents-chrome-connect/.venv/Scripts/agents-chrome-mcp.exe` |
-| macOS | `/Users/alex/agents-chrome-connect/.venv/bin/agents-chrome-mcp` |
-| Linux | `/home/alex/agents-chrome-connect/.venv/bin/agents-chrome-mcp` |
+| Windows | `C:/Tools/agents-tab-connect/.venv/Scripts/agents-tab-mcp.exe` |
+| macOS | `/Users/alex/agents-tab-connect/.venv/bin/agents-tab-mcp` |
+| Linux | `/home/alex/agents-tab-connect/.venv/bin/agents-tab-mcp` |
 
 The process that starts the server must run on the same computer, in the same operating system,
 and under the same user account as Chrome. A cloud agent or remote Gateway cannot reach the local
@@ -39,7 +39,7 @@ In `opencode.json`, place the server directly under `mcp`. This format was teste
   "mcp": {
     "agents_chrome": {
       "type": "local",
-      "command": ["C:/Tools/agents-chrome-connect/.venv/Scripts/agents-chrome-mcp.exe"],
+      "command": ["C:/Tools/agents-tab-connect/.venv/Scripts/agents-tab-mcp.exe"],
       "enabled": true,
       "timeout": 15000
     }
@@ -58,7 +58,7 @@ also covers the command-line setup and project overrides.
     "servers": {
       "agents_chrome": {
         "type": "local",
-        "command": ["/home/alex/agents-chrome-connect/.venv/bin/agents-chrome-mcp"]
+        "command": ["/home/alex/agents-tab-connect/.venv/bin/agents-tab-mcp"]
       }
     }
   }
@@ -72,19 +72,19 @@ Run `opencode mcp list` from the configured project. Look for `agents_chrome` wi
 
 Use a local OpenClaw Gateway and a runtime that supports configured stdio tools.
 Check `openclaw mcp --help` for the `add` and `doctor` commands.
-Run the appropriate commands from the Agents Chrome Connect folder.
+Run the appropriate commands from the Agents Tab Connect folder.
 
 ### Windows PowerShell
 
 ```powershell
-openclaw mcp add agents_chrome --command "$PWD\.venv\Scripts\agents-chrome-mcp.exe"
+openclaw mcp add agents_chrome --command "$PWD\.venv\Scripts\agents-tab-mcp.exe"
 openclaw mcp doctor agents_chrome --probe
 ```
 
 ### macOS or Linux
 
 ```sh
-openclaw mcp add agents_chrome --command "$PWD/.venv/bin/agents-chrome-mcp"
+openclaw mcp add agents_chrome --command "$PWD/.venv/bin/agents-tab-mcp"
 openclaw mcp doctor agents_chrome --probe
 ```
 
@@ -101,7 +101,7 @@ path and leave the arguments empty. Clients that use `mcpServers` can use this J
 {
   "mcpServers": {
     "agents_chrome": {
-      "command": "/Users/alex/agents-chrome-connect/.venv/bin/agents-chrome-mcp",
+      "command": "/Users/alex/agents-tab-connect/.venv/bin/agents-tab-mcp",
       "args": []
     }
   }
@@ -114,7 +114,7 @@ is required. If the client only supports remote HTTP servers, this connector can
 ## Test a browser request
 
 1. Open [Example Domain](https://example.org/) in a regular Chrome tab.
-2. Open **Agents Chrome Connect**. Click **Connect** if disconnected, then **Allow https://example.org**
+2. Open **Agents Tab Connect**. Click **Connect** if disconnected, then **Allow https://example.org**
    if the site is missing from the list. Confirm the request in Chrome.
 3. Start a new agent session and ask it to use the connector.
 

@@ -66,7 +66,7 @@ def serve(listener, replies):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] != ORIGIN:
-        raise SystemExit("Start the host from Agents Chrome Connect.")
+        raise SystemExit("Start the host from Agents Tab Connect.")
     if os.name == "nt":
         import msvcrt
 

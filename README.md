@@ -1,4 +1,4 @@
-# <img src="extension/icons/icon-48.png" width="36" alt=""> Agents Chrome Connect
+# <img src="extension/icons/icon-48.png" width="36" alt=""> Agents Tab Connect
 
 Let Hermes, OpenCode, OpenClaw, and other AI agents read Chrome tabs on sites you approve.
 Agents can also open pages in a separate, visible window using your current Chrome profile.
@@ -30,18 +30,18 @@ that contains `pyproject.toml`. Run these commands as your regular user on Windo
 
 ```sh
 uv sync --frozen --no-dev --python 3.13
-uv run --no-sync agents-chrome-setup register
+uv run --no-sync agents-tab-setup register
 ```
 
 Registration tells Chrome how to start the local host. Copy the path printed after **MCP command**.
 Your AI client will use that path. To display it again without changing the registration, run
-`uv run --no-sync agents-chrome-setup show`.
+`uv run --no-sync agents-tab-setup show`.
 
 ### 2. Load the extension
 
 1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 2. Click **Load unpacked** and select the [extension](extension) folder inside the project.
-3. Open **Agents Chrome Connect** from Chrome’s Extensions menu and click **Connect**.
+3. Open **Agents Tab Connect** from Chrome’s Extensions menu and click **Connect**.
 4. Check for **Connected to the local host.** Use one Chrome profile at a time.
    After restarting Chrome or reloading the extension, click **Connect** again.
 
@@ -65,7 +65,7 @@ Site approvals persist across restarts.
 
 With all six tools enabled, start a new conversation and ask your agent to do the following.
 
-> Use Agents Chrome Connect to open https://example.org/ in your own window.
+> Use Agents Tab Connect to open https://example.org/ in your own window.
 > Read the page title and first paragraph. Close only the tab you just opened.
 
 Expect the title **Example Domain**. Your original tab should stay open.
@@ -106,7 +106,7 @@ click buttons, fill forms, read iframe contents, or run arbitrary JavaScript.
 
 | Symptom | What to check |
 | --- | --- |
-| The extension stays disconnected | Run `uv run --no-sync agents-chrome-setup register` from the installed project, then click **Connect**. |
+| The extension stays disconnected | Run `uv run --no-sync agents-tab-setup register` from the installed project, then click **Connect**. |
 | The client finds the tools but cannot read tabs | Check the extension’s connection in the same Chrome profile. Tool discovery works even when Chrome is disconnected. |
 | No tabs appear, or you see `site_not_allowed` | Open the site and allow its exact address in the extension. Check for redirects to a different subdomain, scheme, or port. |
 | You see `tab_not_managed` | Ask the agent to open its own tab. It cannot control a tab you opened or moved to another window. |
@@ -117,7 +117,7 @@ click buttons, fill forms, read iframe contents, or run arbitrary JavaScript.
 1. Click **Disconnect** and remove the extension at `chrome://extensions`.
 2. Remove the server from your client. For Hermes, run `hermes mcp remove agents_chrome`
    or substitute the name you chose.
-3. Before deleting or moving the project, run `uv run --no-sync agents-chrome-setup unregister`.
+3. Before deleting or moving the project, run `uv run --no-sync agents-tab-setup unregister`.
    This removes the current user’s registration for this installation.
 4. If you move the project, repeat the installation in the new folder and update your client’s command.
 
@@ -144,3 +144,9 @@ and open a pull request describing your change and how you verified it.
 ## License
 
 Available under the [MIT License](LICENSE).
+
+Agents Tab Connect is an independent project. Google Chrome is a trademark of Google LLC.
+Safari and macOS are trademarks of Apple Inc. The project is not affiliated with or endorsed
+by Google or Apple.
+
+The code and documentation were developed with AI assistance. The icon was generated with ImageGen.

@@ -2,7 +2,7 @@
 
 ## What agents can see
 
-Agents Chrome Connect starts with an empty list of approved sites. Only you can add a site
+Agents Tab Connect starts with an empty list of approved sites. Only you can add a site
 through the extension. MCP clients cannot grant themselves access.
 
 When you click **Allow**, you share every current and future tab with the same origin

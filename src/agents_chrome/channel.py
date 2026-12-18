@@ -37,7 +37,7 @@ def request(**payload) -> dict:
             if not isinstance(result, dict):
                 raise ValueError
     except (OSError, EOFError, AuthenticationError, ValueError):
-        raise ValueError("Check Agents Chrome Connect in Chrome. The last action may have completed.") from None
+        raise ValueError("Check Agents Tab Connect in Chrome. The last action may have completed.") from None
     if "error" in result:
         raise ValueError(result["error"])
     return result

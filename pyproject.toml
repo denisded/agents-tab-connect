@@ -1,7 +1,7 @@
 [project]
-name = "agents-chrome-connect"
+name = "agents-tab-connect"
 version = "0.1.0"
-description = "Local Chrome tab tools for Hermes and other stdio MCP clients"
+description = "Local MCP tools for browser tabs with site permissions and a separate agent window"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -21,11 +21,14 @@ classifiers = [
 dependencies = ["mcp>=1.30,<2"]
 
 [project.urls]
-Homepage = "https://github.com/denisded/agents-chrome-connect"
-Repository = "https://github.com/denisded/agents-chrome-connect"
-Issues = "https://github.com/denisded/agents-chrome-connect/issues"
+Homepage = "https://github.com/denisded/agents-tab-connect"
+Repository = "https://github.com/denisded/agents-tab-connect"
+Issues = "https://github.com/denisded/agents-tab-connect/issues"
 
 [project.scripts]
+agents-tab-mcp = "agents_chrome.server:main"
+agents-tab-setup = "agents_chrome.setup:main"
+# Keep the native host path and previously registered client commands working.
 agents-chrome-host = "agents_chrome.host:main"
 agents-chrome-mcp = "agents_chrome.server:main"
 agents-chrome-setup = "agents_chrome.setup:main"

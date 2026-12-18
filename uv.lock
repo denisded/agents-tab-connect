@@ -13,7 +13,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "agents-chrome-connect"
+name = "agents-tab-connect"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

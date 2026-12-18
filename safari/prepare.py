@@ -17,7 +17,7 @@ def resources(dest):
     dest.mkdir(parents=True, exist_ok=False)
     manifest = json.loads((extension / "manifest.json").read_text(encoding="utf-8"))
     del manifest["minimum_chrome_version"], manifest["key"]
-    manifest["name"] = "Agents Chrome Connect for Safari"
+    manifest["name"] = "Agents Tab Connect"
     manifest["description"] = (
         "Let AI agents read approved Safari tabs and open pages in a separate window. Requires a local MCP server."
     )
@@ -56,7 +56,7 @@ def main():
     handlers[0].write_text(code.replace("TEAM_ID.agentsconnect", args.team + ".agentsconnect"), encoding="utf-8")
     print("Open in Xcode:", projects[0])
     print("Add this App Group to the extension target:", args.team + ".agentsconnect")
-    print("MCP command:", ROOT / ".venv/bin/agents-chrome-mcp")
+    print("MCP command:", ROOT / ".venv/bin/agents-tab-mcp")
     print("MCP arguments: --safari", args.team)
 
 

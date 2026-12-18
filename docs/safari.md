@@ -33,7 +33,7 @@ Use a fresh output folder such as `--output build/safari-next` for a new build.
    See [Apple's macOS App Group naming rules](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.application-groups).
 3. Select the app scheme and **My Mac**, then choose **Product → Run**. Follow
    [Apple's instructions for running a Safari web extension](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension).
-4. In **Safari → Settings → Extensions**, enable **Agents Chrome Connect for Safari** in a
+4. In **Safari → Settings → Extensions**, enable **Agents Tab Connect** in a
    regular profile. Leave private browsing access off.
 5. Click the extension's toolbar button and choose **Connect**. Leave the connection tab open
    while you work. It should say **Connected to the Safari extension. Waiting for local agents.**
@@ -47,7 +47,7 @@ Run Hermes locally as the same macOS user. From the project root, add Safari und
 Keep `--args` last. The double dash before `safari` belongs to the MCP executable.
 
 ```sh
-hermes mcp add agents_safari --command "$PWD/.venv/bin/agents-chrome-mcp" --args --safari AB12345678
+hermes mcp add agents_safari --command "$PWD/.venv/bin/agents-tab-mcp" --args --safari AB12345678
 hermes mcp test agents_safari
 ```
 
@@ -68,7 +68,7 @@ and both arguments in its `command` array. For OpenClaw, use the same executable
 {
   "mcpServers": {
     "agents_safari": {
-      "command": "/Users/alex/agents-chrome-connect/.venv/bin/agents-chrome-mcp",
+      "command": "/Users/alex/agents-tab-connect/.venv/bin/agents-tab-mcp",
       "args": ["--safari", "AB12345678"]
     }
   }

@@ -100,6 +100,12 @@ def test_registration_in_isolation(tmp_path, monkeypatch):
     setup.main()
     setup.main()
     assert json.loads(manifest.read_text(encoding="utf-8")) == setup.registration()
+    previous = {**setup.registration(), "description": "Agents Chrome Connect"}
+    manifest.write_text(json.dumps({**previous, "path": "another-host"}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        setup.main()
+    manifest.write_text(json.dumps(previous), encoding="utf-8")
+    setup.main()
     monkeypatch.setattr(setup.sys, "argv", ["setup", "unregister"])
     setup.main()
     assert not manifest.exists()

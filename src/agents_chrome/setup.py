@@ -26,13 +26,17 @@ def manifest_path():
 
 def executable(name):
     suffix = ".exe" if os.name == "nt" else ""
-    return Path(sysconfig.get_path("scripts")) / ("agents-chrome-" + name + suffix)
+    scripts = Path(sysconfig.get_path("scripts"))
+    command = scripts / ("agents-tab-" + name + suffix)
+    if name != "host" and command.is_file():
+        return command
+    return scripts / ("agents-chrome-" + name + suffix)
 
 
 def registration():
     return {
         "name": HOST_NAME,
-        "description": "Agents Chrome Connect",
+        "description": "Agents Tab Connect",
         "path": str(executable("host")),
         "type": "stdio",
         "allowed_origins": [ORIGIN],
@@ -69,7 +73,11 @@ def main():
             current = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
-    if path.is_symlink() or (path.exists() and current != registration()):
+    expected = registration()
+    # Existing registrations use the previous display name. All other fields
+    # must still match, including the executable and allowed extension ID.
+    previous = {**expected, "description": "Agents Chrome Connect"}
+    if path.is_symlink() or (path.exists() and current not in (expected, previous)):
         raise SystemExit("Refusing to overwrite or remove another installation.")
     if action == "register":
         if not executable("host").is_file():

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Agents Chrome Connect",
+  "name": "Agents Tab Connect",
   "description": "Let AI agents read tabs on sites you approve and open pages in a separate Chrome window. Requires a local MCP server.",
   "version": "0.2.0",
   "icons": {
@@ -17,7 +17,7 @@
   "background": {"service_worker": "worker.js", "type": "module"},
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Agents Chrome Connect",
+    "default_title": "Agents Tab Connect",
     "default_icon": {
       "16": "icons/icon-16.png",
       "24": "icons/icon-24.png",
