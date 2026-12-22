@@ -22,7 +22,7 @@ configuration below. Merge the entry into your existing configuration to preserv
 
 The process that starts the server must run on the same computer, in the same operating system,
 and under the same user account as Chrome. A cloud agent or remote Gateway cannot reach the local
-connection directly. All connected clients share one agent window and one list of approved sites.
+connection directly. All connected clients share one agent tab group and one list of approved sites.
 
 ## OpenCode
 

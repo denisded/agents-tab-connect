@@ -5,7 +5,7 @@ You can keep separate MCP entries for both browsers.
 
 This guide connects [Hermes Agent](https://hermesagent.com/docs/getting-started/installation)
 to Chrome through Agents Tab Connect. You can let Hermes read existing tabs or give it a
-separate window for opening and managing pages.
+tab group for opening and managing pages.
 
 Use the same desktop computer, operating system, and user account for Chrome and Hermes.
 For example, if Chrome runs on Windows, run these steps in Windows PowerShell with a native
@@ -68,13 +68,13 @@ hermes mcp add agents_chrome --command "$PWD/.venv/bin/agents-tab-mcp"
 
 ### Choose the tools
 
-At the `Enable all 6 tools? [Y/n/select]` prompt, enter `Y` for all tools or
+At the `Enable all 7 tools? [Y/n/select]` prompt, enter `Y` for all tools or
 `select` to choose individual tools.
 
 | Access | Tools to enable |
 | --- | --- |
 | Read existing tabs | `list_tabs` and `read_tab` |
-| Read and manage agent tabs | Both reading tools plus `open_tab`, `navigate_tab`, `reload_tab`, and `close_tab` |
+| Read and manage agent tabs | Both reading tools plus `open_tab`, `navigate_tab`, `reload_tab`, `close_tab`, and `close_group` |
 
 To change the selection later, run `hermes mcp configure agents_chrome` in an interactive terminal.
 Tool selection applies to this client. All connected clients share the extension’s approved sites.
@@ -85,7 +85,7 @@ Tool selection applies to this client. All connected clients share the extension
 hermes mcp test agents_chrome
 ```
 
-Look for **Connected** and six tools reported by the server.
+Look for **Connected** and seven tools reported by the server.
 This checks that Hermes can start the MCP server. The next step checks the full path to Chrome.
 
 ## 5. Try a real page
@@ -100,11 +100,11 @@ For read-only access, try this prompt.
 > Use the agents_chrome MCP tools to list the approved tabs. Find the tab on https://example.org/
 > and tell me its title and first paragraph. Leave the tab open.
 
-With all six tools enabled, try this additional check.
+With all seven tools enabled, try this additional check.
 
-> Use agents_chrome to open https://example.org/ in your own window. Read its title, navigate
-> that same tab to https://example.org/?test=nav, reload it, and read it again. Close only
-> the tab you created, then confirm that my original tab is still open.
+> Use agents_chrome to open https://example.org/ in the agent tab group. Read its title,
+> navigate that same tab to https://example.org/?test=nav, reload it, and read it again.
+> Close the group when you finish, then confirm that my original tab is still open.
 
 The title should be **Example Domain**. When you finish, click **Revoke** next to
 `https://example.org`. To use a different site, open it and approve it separately.

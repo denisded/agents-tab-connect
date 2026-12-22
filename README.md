@@ -1,8 +1,8 @@
 # <img src="extension/icons/icon-48.png" width="36" alt=""> Agents Tab Connect
 
 Let Hermes, OpenCode, OpenClaw, and other AI agents read Chrome tabs on sites you approve.
-Agents can also open pages in a separate, visible window using your current Chrome profile.
-You can watch them work while you keep using your own window.
+Agents can also open pages in a group in your current Chrome window, using your current profile.
+When the agent finishes, it closes its tab group again.
 
 **[Set up Hermes](docs/hermes.md)** · [Safari on macOS](docs/safari.md) · [OpenCode](docs/clients.md#opencode) · [OpenClaw](docs/clients.md#openclaw) · [Other clients](docs/clients.md#other-stdio-clients) · [Security](SECURITY.md)
 
@@ -63,12 +63,13 @@ Site approvals persist across restarts.
 
 ### 5. Try it
 
-With all six tools enabled, start a new conversation and ask your agent to do the following.
+With all seven tools enabled, start a new conversation and ask your agent to do the following.
 
-> Use Agents Tab Connect to open https://example.org/ in your own window.
-> Read the page title and first paragraph. Close only the tab you just opened.
+> Use Agents Tab Connect to open https://example.org/ in the agent tab group.
+> Read the page title and first paragraph. Close the group when you finish.
 
-Expect the title **Example Domain**. Your original tab should stay open.
+Expect the title **Example Domain**. A group named **Agent** should appear in your window
+while the agent works and disappear when it finishes. Your original tab should stay open.
 Click **Revoke** next to the test site when you finish.
 
 ## Tools
@@ -77,10 +78,11 @@ Click **Revoke** next to the test site when you finish.
 | --- | --- |
 | `list_tabs()` | Lists up to 500 tabs on approved sites. `active` means selected in its window. `managed` means the agent can control it. |
 | `read_tab(tab_id, offset=0, limit=12000)` | Reads visible text from the main page. Pass `next_offset` as the next `offset`. Each response contains up to 20,000 characters. |
-| `open_tab(url)` | Opens an approved HTTP or HTTPS address in the agent window and returns a tab ID. |
-| `navigate_tab(tab_id, url)` | Selects a managed tab and opens an approved address in it. |
-| `reload_tab(tab_id)` | Selects and reloads a managed tab. |
+| `open_tab(url)` | Opens an approved HTTP or HTTPS address in the agent tab group in the current window and returns a tab ID. |
+| `navigate_tab(tab_id, url)` | Opens an approved address in a managed tab. |
+| `reload_tab(tab_id)` | Reloads a managed tab. |
 | `close_tab(tab_id)` | Closes a managed tab. Unsaved changes may be lost. |
+| `close_group()` | Closes all agent tabs and the agent tab group. The server also does this when the MCP session ends. |
 
 Each read takes a fresh snapshot of up to 200,000 characters, subject to a byte limit.
 If a page is still loading, retry with the same tab ID. The tools do not capture screenshots,
@@ -95,11 +97,12 @@ click buttons, fill forms, read iframe contents, or run arbitrary JavaScript.
 - Turn the switch off to return to your saved site list. If the browser also removed a site's
   individual permission, click **Restore access** beside that site. To exclude a single site,
   leave **Allow all websites** off and approve only the sites you want.
-- **Take control of a tab** by moving it to your window. Pinned tabs also block navigation, reloading,
-  and closing by agents. Agents can still read tabs on approved sites.
+- **Take control of a tab** by removing it from the **Agent** group (ungroup or drag it out).
+  Pinned tabs also block navigation, reloading, and closing by agents. Agents can still read tabs
+  on approved sites.
 - **Revoke** removes a site for all connected clients. **Disconnect** stops the local connection
   and keeps your approved sites for the next session.
-- All connected agents share the same window and site list. Pages use your current sign-in.
+- All connected agents share the same tab group and site list. Pages use your current sign-in.
   Chrome handles redirects and downloads as usual.
 
 ## Troubleshooting
@@ -109,7 +112,7 @@ click buttons, fill forms, read iframe contents, or run arbitrary JavaScript.
 | The extension stays disconnected | Run `uv run --no-sync agents-tab-setup register` from the installed project, then click **Connect**. |
 | The client finds the tools but cannot read tabs | Check the extension’s connection in the same Chrome profile. Tool discovery works even when Chrome is disconnected. |
 | No tabs appear, or you see `site_not_allowed` | Open the site and allow its exact address in the extension. Check for redirects to a different subdomain, scheme, or port. |
-| You see `tab_not_managed` | Ask the agent to open its own tab. It cannot control a tab you opened or moved to another window. |
+| You see `tab_not_managed` | Ask the agent to open its own tab. It cannot control a tab you opened or removed from its group. |
 | You see `tab_unavailable` | Wait for the page to load, then list tabs again and check the current ID and site permission. |
 
 ## Uninstall or move the project

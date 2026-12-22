@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Agents Tab Connect",
-  "description": "Let AI agents read tabs on sites you approve and open pages in a separate Chrome window. Requires a local MCP server.",
+  "description": "Let AI agents read tabs on sites you approve and open pages in a Chrome tab group. Requires a local MCP server.",
   "version": "0.2.0",
   "icons": {
     "16": "icons/icon-16.png",
@@ -11,7 +11,7 @@
   },
   "minimum_chrome_version": "123",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+r/+dt88rjwCNo54fq/ZaAtmLDmgATthwnGDOu7yVQcVDDDdHbyYChTbI5IDr3GDT+0+4Btjt8Mo+JZpcwxpS8r/AszqM0UgFSlFAkQId6pXQqnMrNFRM3kb1gBQ0N8r+qaLyQAsMfxPQmYVa9mCRXopHxVD8eGhbcEU3dIj2wXGtjVwpDnSv68m8B5YLEBRYIjzQnHzbzutfSFUtfr+Mfmbu1hJzDA+4GvFEkvEzwKKLgJ1S5f4+3tFUCP71XQAnBe7YLfgbctUOk6OaGpl3F9WrUhtV1nNSdBLDZlbKztDVWxjS7m/q0FHzvdiFDEBxRp3C/Xquq1wVRe39Gm5BwIDAQAB",
-  "permissions": ["activeTab", "scripting", "storage", "nativeMessaging"],
+  "permissions": ["activeTab", "scripting", "storage", "tabGroups", "nativeMessaging"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "incognito": "not_allowed",
   "background": {"service_worker": "worker.js", "type": "module"},

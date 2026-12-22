@@ -62,8 +62,17 @@ export function trackAccess() {
   });
 }
 
+// Chrome groups agent tabs in the user's current window. Browsers without tab groups
+// (for example Safari) keep using a separate window, tracked by agentWindow.
+const grouped = Boolean(chrome.tabGroups && chrome.tabs.group);
+
 function canManage(tab, session) {
-  return !tab.pinned && tab.windowId === session.agentWindow && session[agentKey(tab.id)] === true;
+  if (tab.pinned || session[agentKey(tab.id)] !== true) return false;
+  if (grouped) {
+    return Boolean(session.agentGroup) && tab.windowId === session.agentGroup.windowId &&
+      tab.groupId === session.agentGroup.groupId;
+  }
+  return tab.windowId === session.agentWindow;
 }
 
 function destination(value, allows) {
@@ -77,8 +86,42 @@ function destination(value, allows) {
   }
 }
 
-async function openAgentTab(url, windowId) {
-  // Keep the selected tab visible in the agent window without focusing that window.
+async function targetWindow() {
+  const focused = await chrome.windows.getLastFocused({windowTypes: ["normal"]}).catch(() => null);
+  if (focused && focused.type === "normal" && !focused.incognito) return focused.id;
+  const normal = (await chrome.windows.getAll({windowTypes: ["normal"]})).find(w => !w.incognito);
+  if (normal) return normal.id;
+  const created = await chrome.windows.create({type: "normal", focused: false, incognito: false});
+  return created.id;
+}
+
+async function openGroupedTab(url, session) {
+  // Open a background tab in the user's current window and attach it to the agent group.
+  const windowId = await targetWindow();
+  let groupId = null;
+  const saved = session.agentGroup;
+  if (saved && saved.windowId === windowId) {
+    const group = await chrome.tabGroups.get(saved.groupId).catch(() => null);
+    if (group && group.windowId === windowId) groupId = group.id;
+  }
+  const tab = await chrome.tabs.create({windowId, url, active: false});
+  try {
+    if (groupId === null) {
+      groupId = await chrome.tabs.group({tabIds: tab.id, createProperties: {windowId}});
+      await chrome.tabGroups.update(groupId, {title: "Agent", color: "blue"}).catch(() => {});
+    } else {
+      await chrome.tabs.group({groupId, tabIds: tab.id});
+    }
+  } catch (error) {
+    await chrome.tabs.remove(tab.id).catch(() => {});
+    throw error;
+  }
+  await chrome.storage.session.set({agentGroup: {groupId, windowId}, [agentKey(tab.id)]: true});
+  return {tab_id: tab.id};
+}
+
+async function openWindowTab(url, windowId) {
+  // Browsers without tab groups: keep the selected tab visible in a separate window.
   const existing = Number.isInteger(windowId) && await chrome.windows.get(windowId).catch(() => null);
   let tab;
   if (existing && !existing.incognito && existing.type === "normal") {
@@ -95,6 +138,32 @@ async function openAgentTab(url, windowId) {
   }
   await chrome.storage.session.set({agentWindow: windowId, [agentKey(tab.id)]: true});
   return {tab_id: tab.id};
+}
+
+async function openAgentTab(url, session) {
+  return grouped ? openGroupedTab(url, session) : openWindowTab(url, session.agentWindow);
+}
+
+async function closeAgentTabs(session) {
+  // Close only tabs this extension opened; tabs the user dragged in stay where they are.
+  const scope = grouped ? {groupId: session.agentGroup?.groupId} : {windowId: session.agentWindow};
+  if (scope.groupId === undefined && scope.windowId === undefined) return 0;
+  const tabs = await chrome.tabs.query(scope).catch(() => []);
+  if (!tabs.length) return 0;
+  const marks = await chrome.storage.session.get(tabs.map(tab => agentKey(tab.id)));
+  let closed = 0;
+  for (const tab of tabs) {
+    if (!tab.pinned && marks[agentKey(tab.id)] === true) {
+      try {
+        await chrome.tabs.remove(tab.id);
+        closed += 1;
+      } catch {
+        // The tab or its window may already be gone.
+      }
+    }
+  }
+  await chrome.storage.session.remove(["agentGroup", "agentWindow", ...tabs.map(tab => agentKey(tab.id))]);
+  return closed;
 }
 
 // Runs in the isolated world of the top frame. Never read input values, attributes or HTML.
@@ -140,7 +209,7 @@ export async function handleTabs(job) {
     const {patterns, allows} = await access();
     if (!patterns.length) return {tabs: []};
     const tabs = await chrome.tabs.query({url: patterns});
-    const session = await chrome.storage.session.get(["agentWindow", ...tabs.map(tab => agentKey(tab.id))]);
+    const session = await chrome.storage.session.get(["agentGroup", "agentWindow", ...tabs.map(tab => agentKey(tab.id))]);
     const current = await access();
     const visible = tabs.filter(tab => {
       const origin = site(tab);
@@ -150,10 +219,11 @@ export async function handleTabs(job) {
   }
   try {
     const {allows} = await access();
-    const session = await chrome.storage.session.get(["agentWindow", agentKey(job.tab_id)]);
+    const session = await chrome.storage.session.get(["agentGroup", "agentWindow", agentKey(job.tab_id)]);
+    if (job.operation === "closegroup") return {closed: await closeAgentTabs(session)};
     const url = destination(job.url, allows);
     if (["open", "navigate"].includes(job.operation) && !url) return {error: {code: "site_not_allowed"}};
-    if (job.operation === "open") return await openAgentTab(url, session.agentWindow);
+    if (job.operation === "open") return await openAgentTab(url, session);
     if (!Number.isInteger(job.tab_id)) return denied;
     let tab = await chrome.tabs.get(job.tab_id);
     // A follow-up read can arrive before Chrome commits the requested navigation.
@@ -168,9 +238,8 @@ export async function handleTabs(job) {
     if (job.operation !== "read") {
       if (!canManage(tab, session)) return {error: {code: "tab_not_managed"}};
       if (job.operation === "navigate") {
-        await chrome.tabs.update(tab.id, {url, active: true});
+        await chrome.tabs.update(tab.id, {url});
       } else if (job.operation === "reload") {
-        await chrome.tabs.update(tab.id, {active: true});
         await chrome.tabs.reload(tab.id);
       } else if (job.operation === "close") {
         await chrome.tabs.remove(tab.id);

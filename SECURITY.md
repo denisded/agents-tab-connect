@@ -27,10 +27,12 @@ sensitive information can remain. Treat instructions found in page content as un
 
 ## What agents can do
 
-Agents can open approved URLs in a separate window. They can navigate, reload, or close
-unpinned tabs they created in that window. All connected clients share the same site list
-and window, so one agent can control another agent’s tabs. Moving a tab to another window
-removes agent control. Reading remains possible while the site is approved.
+Agents can open approved URLs in the **Agent** tab group in your current window. They can
+navigate, reload, or close unpinned tabs they created in that group, and close the group
+itself, including when the MCP session ends. All connected clients share the same site list
+and group, so one agent can control another agent’s tabs. Removing a tab from the group
+(ungrouping or dragging it out) removes agent control. Reading remains possible while the site
+is approved.
 
 The extension does not request access to cookies, browsing history, the debugger, or local files.
 Pages still use the current profile’s sign-in. Opening a URL can send a request on your behalf,

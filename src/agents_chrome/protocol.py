@@ -1,4 +1,4 @@
-"""Bound and filter the six supported operations."""
+"""Bound and filter the seven supported operations."""
 
 import re
 from urllib.parse import urlsplit
@@ -13,6 +13,7 @@ FIELDS = {
     "navigate": {"url", "tab_id"},
     "reload": {"tab_id"},
     "close": {"tab_id"},
+    "closegroup": set(),
 }
 
 # An underscore separates a project prefix from a sensitive field (e.g. DB_PASSWORD).
@@ -85,6 +86,11 @@ def filter_result(payload, result):
     operation = payload["operation"]
     if operation == "list":
         return {"tabs": [summary(item) for item in result["tabs"][:500]], "truncated": result.get("truncated") is True}
+    if operation == "closegroup":
+        closed = result.get("closed")
+        if type(closed) is not int or not 0 <= closed <= 10_000:
+            raise ValueError("Invalid closed count")
+        return {"operation": "closegroup", "ok": True, "closed": closed}
     tab_id = result["tab_id"]
     validate({"operation": "close", "tab_id": tab_id})
     if tab_id != payload.get("tab_id", tab_id):

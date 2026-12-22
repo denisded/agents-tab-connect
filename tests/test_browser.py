@@ -194,28 +194,37 @@ def test_shared_sites_in_chromium(tmp_path, native, local_site):
         agent_id = opened["tab_id"]
         assert focused() == user_window
         agent_window = worker.evaluate("id => chrome.tabs.get(id).then(t => t.windowId)", agent_id)
-        assert agent_window != user_window
+        assert agent_window == user_window
+        group_id = worker.evaluate("id => chrome.tabs.get(id).then(t => t.groupId)", agent_id)
+        assert group_id != -1
+        assert worker.evaluate("id => chrome.tabGroups.get(id).then(g => g.title)", group_id) == "Agent"
+        assert not worker.evaluate("id => chrome.tabs.get(id).then(t => t.active)", agent_id)
         assert call(**{**read, "tab_id": agent_id})["managed"]
         assert focused() == user_window
         next_id = call(operation="open", url=origin + "/next")["tab_id"]
-        assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.windowId)", next_id) == agent_window
-        assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.active)", next_id)
+        assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.windowId)", next_id) == user_window
+        assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.groupId)", next_id) == group_id
+        assert not worker.evaluate("id => chrome.tabs.get(id).then(t => t.active)", next_id)
         assert focused() == user_window
         denied("site_not_allowed", operation="navigate", tab_id=agent_id, url=second_origin + "/other")
         assert call(operation="navigate", tab_id=agent_id, url=origin + "/moved")["ok"]
         assert call(**{**read, "tab_id": agent_id})["managed"]
         assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.url)", agent_id) == origin + "/moved"
-        assert worker.evaluate("id => chrome.tabs.get(id).then(t => t.active)", agent_id)
+        assert not worker.evaluate("id => chrome.tabs.get(id).then(t => t.active)", agent_id)
         assert focused() == user_window
         assert call(operation="reload", tab_id=agent_id)["ok"]
         assert call(**{**read, "tab_id": agent_id})["managed"]
         assert focused() == user_window
         assert call(operation="close", tab_id=next_id)["ok"]
-        worker.evaluate("([id, windowId]) => chrome.tabs.move(id, {windowId, index: -1})", [agent_id, user_window])
+        worker.evaluate("id => chrome.tabs.ungroup(id)", agent_id)
         denied("tab_not_managed", operation="close", tab_id=agent_id)
-        new_id = call(operation="open", url=origin + "/new-window")["tab_id"]
+        new_id = call(operation="open", url=origin + "/new-group")["tab_id"]
+        new_group = worker.evaluate("id => chrome.tabs.get(id).then(t => t.groupId)", new_id)
+        assert new_group != -1
         assert call(**{**read, "tab_id": new_id})["managed"]
-        assert call(operation="close", tab_id=new_id)["ok"]
+        assert call(operation="closegroup") == {"operation": "closegroup", "ok": True, "closed": 1}
+        assert worker.evaluate("id => chrome.tabs.get(id).then(() => false, () => true)", new_id)
+        assert worker.evaluate("() => chrome.tabGroups.query({}).then(gs => gs.length)") == 0
         worker.evaluate("id => chrome.tabs.remove(id)", agent_id)
         page.goto(second_origin + "/moved")
         remaining = call(operation="list")["tabs"]

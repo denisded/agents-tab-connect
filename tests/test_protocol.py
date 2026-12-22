@@ -19,7 +19,7 @@ def test_extension_identity_and_permissions():
     identifier = "".join(chr(97 + int(char, 16)) for char in digest)
     assert ORIGIN == f"chrome-extension://{identifier}/"
     assert setup.registration()["allowed_origins"] == [ORIGIN]
-    assert set(manifest["permissions"]) == {"storage", "activeTab", "scripting", "nativeMessaging"}
+    assert set(manifest["permissions"]) == {"storage", "activeTab", "scripting", "tabGroups", "nativeMessaging"}
     assert not manifest.get("host_permissions")
     assert manifest["incognito"] == "not_allowed"
     assert not manifest.get("externally_connectable")
@@ -33,6 +33,7 @@ def test_extension_identity_and_permissions():
     {"operation": "close", "tab_id": True},
     {"operation": "reload", "tab_id": -1},
     {"operation": "navigate", "tab_id": 1},
+    {"operation": "closegroup", "tab_id": 1},
     {"operation": "read", "tab_id": 1, "offset": 1, "limit": 20001},
     {"operation": "read", "tab_id": 1, "offset": -1, "limit": 1},
     {"operation": "read", "tab_id": 1, "offset": 0, "limit": False},
@@ -80,6 +81,16 @@ def test_redaction_common_secrets():
         assert masked.endswith("[REDACTED]") and "private" not in masked
     assert redact("The key: value") == "The key: value"
     assert redact("my password is hidden") == "my password is hidden"
+
+
+def test_close_group_result():
+    assert filter_result({"operation": "closegroup"}, {"closed": 2}) == {
+        "operation": "closegroup", "ok": True, "closed": 2,
+    }
+    for bad in (-1, True, 10_001, "2", None):
+        with pytest.raises(ValueError):
+            filter_result({"operation": "closegroup"}, {"closed": bad})
+    assert validate({"operation": "closegroup"}) == {"operation": "closegroup"}
 
 
 def test_read_output_stays_under_native_message_limit():
